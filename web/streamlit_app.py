@@ -35,12 +35,12 @@ if st.button("SUS? 🕵️", use_container_width=True):
                 f.flush()
                 text = from_media(f.name)
         text = " ".join(text.split()[:60])
-    if len(text) < 15:
-        st.markdown('<div class="card">🥱 Need more tea</div>', unsafe_allow_html=True)
+    if len(text.split()) < 6:
+        st.markdown('<div class="card">Please paste a full sentence</div>', unsafe_allow_html=True)
     else:
         p = float(scorer()(text))
-        msg = "🚩 SUS!" if p > 0.75 else "🤨 Hmm..." if p > 0.35 else "😎 Looks chill"
+        msg = "🚩 SUS!" if p > 0.75 else "🤨 Hmm..." if p > 0.35 else "ℹ️ No fake-style pattern found (not fact-checked)"
         st.markdown(f'<div class="card">{msg}<br>{p:.0%} sus</div>', unsafe_allow_html=True)
         if p <= 0.35:
-            st.balloons()
+            pass
         st.write("Still check a trusted source 💜")
