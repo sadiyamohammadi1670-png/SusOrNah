@@ -4,22 +4,28 @@ import streamlit as st
 from core import scorer, from_image, from_media
 
 st.set_page_config(page_title="SusOrNah", page_icon="👀")
-st.title("SusOrNah 👀")
-st.subheader("Ruko. Forward karne se pehle check karo. ✋")
-st.write("""We've all seen it. The family group pings at 6 AM:
-**"URGENT!! Share with 10 people!!"** 😩
+st.markdown("""<style>
+.stApp {background:linear-gradient(135deg,#ff9a9e,#fad0c4,#fbc2eb,#a6c1ee,#84fab0);
+  background-size:400% 400%; animation:move 12s ease infinite;}
+@keyframes move {0%,100%{background-position:0% 50%} 50%{background-position:100% 50%}}
+.stApp p, .stApp label, .stApp small {color:#2b0b45; font-weight:600;}
+.stApp textarea {background:#fff; color:#111;}
+[data-testid="stFileUploaderDropzone"] {background:#fff;}
+.stButton button {background:#2b0b45; border:0; border-radius:40px; padding:14px;}
+.stButton button p {color:#fff; font-size:22px;}
+.big {text-align:center; font-size:64px; font-weight:900; color:#2b0b45;}
+.card {background:#fff; border-radius:24px; padding:24px; text-align:center;
+  font-size:30px; font-weight:900; color:#2b0b45; box-shadow:8px 8px 0 #2b0b45;}
+</style>
+<div class="big">👀 SusOrNah</div>""", unsafe_allow_html=True)
 
-One tap, and a rumour reaches fifty more phones. It can scare people,
-cost them money or hurt someone. SusOrNah is your pause button.""")
+t1, t2, t3 = st.tabs(["💬 Text", "📸 Pic", "📺 Clip"])
+typed = t1.text_area("Spill the tea ☕", height=130)
+image = t2.file_uploader("Drop it 📸", type=["png", "jpg", "jpeg"])
+clip = t3.file_uploader("Play it 🎬", type=["mp3", "wav", "m4a", "mp4"])
 
-t1, t2, t3 = st.tabs(["📩 That forward", "📸 That screenshot", "📺 That TV clip"])
-typed = t1.text_area("Spill it. What did the group send?", height=150,
-                     placeholder="Paste the message here (English works best)")
-image = t2.file_uploader("Drop the screenshot", type=["png", "jpg", "jpeg"])
-clip = t3.file_uploader("Drop a short clip", type=["mp3", "wav", "m4a", "mp4"])
-
-if st.button("Sus hai ya nah? 🕵️", use_container_width=True):
-    with st.spinner("Putting on detective glasses... 🤓"):
+if st.button("SUS? 🕵️", use_container_width=True):
+    with st.spinner("👀"):
         text = typed
         if image:
             text = from_image(image)
@@ -29,22 +35,12 @@ if st.button("Sus hai ya nah? 🕵️", use_container_width=True):
                 f.flush()
                 text = from_media(f.name)
         text = " ".join(text.split()[:60])
-        if len(text) < 15:
-            st.info("Arre, that's too short. Give me the full gossip. 👂")
-        else:
-            p = float(scorer()(text))
-            if p > 0.75:
-                st.error("🚩 Bro... this is SUS. Don't forward it yet.")
-            elif p > 0.35:
-                st.warning("🤔 Hmm. Something's iffy. Check before you share.")
-            else:
-                st.success("😌 No big red flags. Still, peek at a trusted source.")
-            st.progress(p, text=f"Sus meter: {p:.0%}")
-            st.write("**What we read:**", text)
-
-st.divider()
-st.write("""**Before you hit forward, ask:**
-1. Who said it first?
-2. Is a trusted news site reporting it?
-3. Is it trying to make you panic?""")
-st.caption("I spot writing patterns, not the truth. You make the final call. 💜")
+    if len(text) < 15:
+        st.markdown('<div class="card">🥱 Need more tea</div>', unsafe_allow_html=True)
+    else:
+        p = float(scorer()(text))
+        msg = "🚩 SUS!" if p > 0.75 else "🤨 Hmm..." if p > 0.35 else "😎 Looks chill"
+        st.markdown(f'<div class="card">{msg}<br>{p:.0%} sus</div>', unsafe_allow_html=True)
+        if p <= 0.35:
+            st.balloons()
+        st.write("Still check a trusted source 💜")
