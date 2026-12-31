@@ -1,0 +1,13 @@
+pandas
+scikit-learn
+joblib
+torch
+transformers[torch]
+datasets
+gradio
+pytesseract
+pillow
+faster-whisper
+requests
+fastapi
+uvicorn
